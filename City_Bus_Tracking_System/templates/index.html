@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CityTrack — Cloud-Based City Bus Tracking &amp; Alerts System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <!-- Mode Banner -->
+  <div class="mode-banner">
+    <div class="container">
+      {% if app_mode == 'aws' %}
+      <span class="mode-pill aws"><span class="pulse-dot"></span> AWS Cloud Mode</span>
+      <span>Connected to Amazon DynamoDB &amp; Amazon SNS.</span>
+      {% else %}
+      <span class="mode-pill"><span class="pulse-dot"></span> DEMO DATA</span>
+      <span>Running in Local Demo Mode — GPS positions, ETAs, and alert logs are simulated for demonstration.</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="{{ url_for('home_page') }}">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="CityTrack Logo" class="brand-logo" />
+        <span class="brand-text">
+          <span>CityTrack</span>
+          <span class="brand-sub">City Bus Tracking &amp; Alerts</span>
+        </span>
+      </a>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="{{ url_for('home_page') }}" class="{% if active_page == 'home' %}active{% endif %}"><i class="fa-solid fa-house"></i> Home</a></li>
+        <li><a href="{{ url_for('buses_page') }}" class="{% if active_page == 'buses' %}active{% endif %}"><i class="fa-solid fa-bus"></i> Buses</a></li>
+        <li><a href="{{ url_for('routes_page') }}" class="{% if active_page == 'routes' %}active{% endif %}"><i class="fa-solid fa-route"></i> Routes</a></li>
+        <li><a href="{{ url_for('tracking_page') }}" class="{% if active_page == 'tracking' %}active{% endif %}"><i class="fa-solid fa-location-crosshairs"></i> Track Bus</a></li>
+        <li><a href="{{ url_for('alerts_page') }}" class="{% if active_page == 'alerts' %}active{% endif %}"><i class="fa-solid fa-bell"></i> Alerts</a></li>
+        <li><a href="{{ url_for('about_page') }}" class="{% if active_page == 'about' %}active{% endif %}"><i class="fa-solid fa-circle-info"></i> About</a></li>
+        <li><a href="{{ url_for('tracking_page') }}" class="nav-cta"><i class="fa-solid fa-map-location-dot"></i> Live Map</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <main>
+    {% if error_message %}
+    <div class="container" style="padding-top:18px;">
+      <div class="alert-box alert-warning">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>{{ error_message }}</span>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="hero-eyebrow"><i class="fa-brands fa-aws"></i> Free Public Transit Platform &bull; No Login Required</span>
+          <h1>Track City Buses &amp; Plan Every Journey With Confidence</h1>
+          <p class="lead">
+            Search buses by number or stop, view complete route schedules, monitor simulated GPS locations on an interactive map, estimate arrival times, and subscribe to email alerts—all in one simple platform.
+          </p>
+          <div class="hero-actions">
+            <a href="{{ url_for('tracking_page') }}" class="btn btn-white">
+              <i class="fa-solid fa-location-crosshairs"></i> Open Bus Tracker
+            </a>
+            <a href="{{ url_for('alerts_page') }}" class="btn btn-outline-white">
+              <i class="fa-solid fa-bell"></i> Get Arrival Alerts
+            </a>
+          </div>
+        </div>
+
+        <!-- Bus Search Card -->
+        <div class="hero-search-card">
+          <div class="search-tabs" role="tablist">
+            <button type="button" class="search-tab active" data-target="tab-route">
+              <i class="fa-solid fa-right-left"></i> By Route
+            </button>
+            <button type="button" class="search-tab" data-target="tab-number">
+              <i class="fa-solid fa-hashtag"></i> By Bus Number
+            </button>
+          </div>
+
+          <div class="tab-panel active" id="tab-route">
+            <form action="{{ url_for('buses_page') }}" method="get">
+              <div class="form-group">
+                <label for="search-source">Starting Stop (Source)</label>
+                <div class="input-icon-wrap">
+                  <i class="fa-solid fa-circle-dot"></i>
+                  <input type="text" id="search-source" name="source" list="stops-datalist" class="form-control" placeholder="e.g. Majestic Bus Station" />
+                </div>
+              </div>
+              <div class="swap-row">
+                <button type="button" class="swap-btn" id="swap-stops-btn">
+                  <i class="fa-solid fa-arrow-right-arrow-left"></i> Swap
+                </button>
+              </div>
+              <div class="form-group">
+                <label for="search-destination">Destination Stop</label>
+                <div class="input-icon-wrap">
+                  <i class="fa-solid fa-location-dot"></i>
+                  <input type="text" id="search-destination" name="destination" list="stops-datalist" class="form-control" placeholder="e.g. Whitefield ITPL" />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">
+                <i class="fa-solid fa-magnifying-glass"></i> Search Buses
+              </button>
+            </form>
+          </div>
+
+          <div class="tab-panel" id="tab-number">
+            <form action="{{ url_for('buses_page') }}" method="get">
+              <div class="form-group">
+                <label for="search-bus-number">Bus Number</label>
+                <div class="input-icon-wrap">
+                  <i class="fa-solid fa-bus"></i>
+                  <input type="text" id="search-bus-number" name="bus_number" list="buses-datalist" class="form-control" placeholder="e.g. 101A, 202B, KIA-7A" />
+                </div>
+              </div>
+              <button type="submit" class="btn btn-primary btn-block">
+                <i class="fa-solid fa-magnifying-glass"></i> Find Bus
+              </button>
+            </form>
+            <p style="font-size:0.8rem;color:#64748b;margin:12px 0 0;text-align:center;">
+              Try: <a href="{{ url_for('buses_page', bus_number='101A') }}">101A</a> &bull;
+              <a href="{{ url_for('buses_page', bus_number='202B') }}">202B</a> &bull;
+              <a href="{{ url_for('buses_page', bus_number='305C') }}">305C</a> &bull;
+              <a href="{{ url_for('buses_page', bus_number='KIA-7A') }}">KIA-7A</a>
+            </p>
+          </div>
+
+          <datalist id="stops-datalist">
+            {% for stop in stops %}
+            <option value="{{ stop }}"></option>
+            {% endfor %}
+          </datalist>
+          <datalist id="buses-datalist">
+            {% for bus in buses %}
+            <option value="{{ bus.bus_number }}"></option>
+            {% endfor %}
+          </datalist>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stats Strip -->
+    <section class="stats-strip">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-bus"></i></div>
+            <div>
+              <div class="stat-value">{{ stats.total_buses }}</div>
+              <div class="stat-label">Active City Buses</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-map-pin"></i></div>
+            <div>
+              <div class="stat-value">{{ stats.total_stops }}</div>
+              <div class="stat-label">Covered Bus Stops</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-satellite-dish"></i></div>
+            <div>
+              <div class="stat-value">{{ stats.active_tracking }}</div>
+              <div class="stat-label">Tracked Routes ({% if app_mode == 'demo' %}Demo{% else %}Live{% endif %})</div>
+            </div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-gauge-high"></i></div>
+            <div>
+              <div class="stat-value">{{ stats.avg_speed }} km/h</div>
+              <div class="stat-label">Avg. ETA Speed Model</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Popular Routes -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Popular Routes</h2>
+            <p>Quick access to the most traveled city bus corridors.</p>
+          </div>
+          <a href="{{ url_for('buses_page') }}" class="btn btn-outline btn-sm">
+            View All Buses <i class="fa-solid fa-arrow-right"></i>
+          </a>
+        </div>
+
+        <div class="card-grid-2">
+          {% for bus in popular_buses %}
+          <article class="bus-card">
+            <div class="bus-card-top">
+              <div>
+                <span class="bus-badge"><i class="fa-solid fa-bus"></i> {{ bus.bus_number }}</span>
+                <div class="bus-type-tag">{{ bus.bus_type }} &bull; {{ bus.frequency }}</div>
+              </div>
+              <span class="status-badge {% if 'delay' in bus.status|lower %}status-delayed{% else %}status-ontime{% endif %}">
+                {{ bus.status }}
+              </span>
+            </div>
+            <div class="bus-route-line">
+              <span>{{ bus.source }}</span>
+              <i class="fa-solid fa-arrow-right"></i>
+              <span>{{ bus.destination }}</span>
+            </div>
+            <div class="bus-meta">
+              <span><i class="fa-solid fa-flag"></i> {{ bus.total_stops }} stops</span>
+              <span><i class="fa-solid fa-shield-halved"></i> {% if app_mode == 'demo' %}DEMO DATA{% else %}LIVE{% endif %}</span>
+            </div>
+            <div class="bus-card-actions">
+              <a href="{{ url_for('tracking_page', bus=bus.bus_number) }}" class="btn btn-primary btn-sm">
+                <i class="fa-solid fa-location-crosshairs"></i> Track Bus
+              </a>
+              <a href="{{ url_for('routes_page', bus=bus.bus_number) }}" class="btn btn-outline btn-sm">
+                <i class="fa-solid fa-route"></i> View Route
+              </a>
+              <a href="{{ url_for('alerts_page', bus=bus.bus_number) }}" class="btn btn-outline btn-sm">
+                <i class="fa-solid fa-bell"></i> Set Alert
+              </a>
+            </div>
+          </article>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <!-- Available Buses Overview -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Available Buses</h2>
+            <p>Browse every city bus route currently listed in our platform.</p>
+          </div>
+          {% if app_mode == 'demo' %}
+          <span class="demo-chip"><i class="fa-solid fa-flask"></i> Sample Demo Dataset</span>
+          {% endif %}
+        </div>
+
+        <div class="table-wrap card" style="padding:0;">
+          <table>
+            <thead>
+              <tr>
+                <th>Bus No.</th>
+                <th>Source</th>
+                <th>Destination</th>
+                <th>Stops</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for bus in buses %}
+              <tr>
+                <td><strong>{{ bus.bus_number }}</strong><br /><small style="color:#64748b;">{{ bus.bus_type }}</small></td>
+                <td>{{ bus.source }}</td>
+                <td>{{ bus.destination }}</td>
+                <td>{{ bus.total_stops }}</td>
+                <td>
+                  <span class="status-badge {% if 'delay' in bus.status|lower %}status-delayed{% else %}status-ontime{% endif %}">
+                    {{ bus.status }}
+                  </span>
+                </td>
+                <td>
+                  <a href="{{ url_for('tracking_page', bus=bus.bus_number) }}" class="btn btn-primary btn-sm">Track</a>
+                  <a href="{{ url_for('routes_page', bus=bus.bus_number) }}" class="btn btn-outline btn-sm">Stops</a>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features & Quick Access -->
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Built for Smarter Daily Commuting</h2>
+            <p>Powered by Python Flask, REST APIs, and AWS cloud architecture.</p>
+          </div>
+        </div>
+        <div class="card-grid-4">
+          <div class="card">
+            <div class="feature-icon"><i class="fa-solid fa-map-location-dot"></i></div>
+            <h3>Interactive Map</h3>
+            <p>Watch buses move along OpenStreetMap corridors with clickable stops and route polylines.</p>
+          </div>
+          <div class="card">
+            <div class="feature-icon"><i class="fa-solid fa-clock"></i></div>
+            <h3>ETA Calculator</h3>
+            <p>Estimates stop arrival times using Haversine GPS distance and configurable average speed.</p>
+          </div>
+          <div class="card">
+            <div class="feature-icon"><i class="fa-solid fa-envelope-open-text"></i></div>
+            <h3>SNS Email Alerts</h3>
+            <p>Subscribe with just an email address—no account required—to get approaching-bus alerts.</p>
+          </div>
+          <div class="card">
+            <div class="feature-icon"><i class="fa-brands fa-aws"></i></div>
+            <h3>AWS Cloud Ready</h3>
+            <p>Pre-wired for Amazon DynamoDB, Amazon SNS, IAM roles, and Gunicorn deployment on EC2.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick CTA -->
+    <section class="section-sm">
+      <div class="container">
+        <div class="aws-cta">
+          <div>
+            <h2>Never Miss Your Bus Again</h2>
+            <p>Pick your bus and stop to receive approaching-bus notifications. Works immediately in local demo mode and connects seamlessly to Amazon SNS in AWS mode.</p>
+          </div>
+          <a href="{{ url_for('alerts_page') }}" class="btn btn-white">
+            <i class="fa-solid fa-bell"></i> Subscribe to Alerts
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="CityTrack Logo" />
+            <span>CityTrack</span>
+          </div>
+          <p style="font-size:0.88rem;margin:0;color:#cbd5e1;">
+            Cloud-Based City Bus Tracking and Alerts System. A free, open public transportation web platform designed to reduce passenger waiting times.
+          </p>
+        </div>
+        <div>
+          <h4>Navigation</h4>
+          <ul>
+            <li><a href="{{ url_for('home_page') }}">Home</a></li>
+            <li><a href="{{ url_for('buses_page') }}">Search Buses</a></li>
+            <li><a href="{{ url_for('routes_page') }}">Bus Routes</a></li>
+            <li><a href="{{ url_for('tracking_page') }}">Bus Tracking</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Passenger Tools</h4>
+          <ul>
+            <li><a href="{{ url_for('alerts_page') }}">Arrival Alerts</a></li>
+            <li><a href="{{ url_for('about_page') }}">About Project</a></li>
+            <li><a href="/api/buses" target="_blank" rel="noopener">REST API: /api/buses</a></li>
+            <li><a href="/api/status" target="_blank" rel="noopener">System Status API</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Cloud Architecture</h4>
+          <ul>
+            <li>Amazon EC2 + Gunicorn</li>
+            <li>Amazon DynamoDB</li>
+            <li>Amazon SNS (Email)</li>
+            <li>AWS IAM Roles</li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>&copy; 2026 Cloud-Based City Bus Tracking and Alerts System</span>
+        <span>{% if app_mode == 'demo' %}Local Demo Mode &mdash; Simulated Data Only{% else %}AWS Cloud Mode{% endif %}</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

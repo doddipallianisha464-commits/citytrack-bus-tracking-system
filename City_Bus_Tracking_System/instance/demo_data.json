@@ -1,0 +1,517 @@
+{
+  "metadata": {
+    "data_source": "DEMO DATA",
+    "note": "Simulated city bus routes, GPS positions, and alert logs for local demonstration.",
+    "last_updated": "2026-12-22T13:42:35.097237+00:00"
+  },
+  "buses": [
+    {
+      "bus_id": "BUS-101A",
+      "bus_number": "101A",
+      "source": "Majestic Bus Station",
+      "destination": "Whitefield ITPL",
+      "status": "On Time",
+      "bus_type": "Express",
+      "frequency": "Every 12 mins",
+      "popular": true
+    },
+    {
+      "bus_id": "BUS-202B",
+      "bus_number": "202B",
+      "source": "Hebbal Flyover",
+      "destination": "Electronic City Phase 1",
+      "status": "Running",
+      "bus_type": "AC Volvo",
+      "frequency": "Every 15 mins",
+      "popular": true
+    },
+    {
+      "bus_id": "BUS-305C",
+      "bus_number": "305C",
+      "source": "Yeshwanthpur TTMC",
+      "destination": "Koramangala Sony Signal",
+      "status": "On Time",
+      "bus_type": "Ordinary",
+      "frequency": "Every 10 mins",
+      "popular": true
+    },
+    {
+      "bus_id": "BUS-401K",
+      "bus_number": "401K",
+      "source": "Jayanagar 4th Block",
+      "destination": "KR Puram Railway Station",
+      "status": "Delayed",
+      "bus_type": "Rapid",
+      "frequency": "Every 18 mins",
+      "popular": true
+    },
+    {
+      "bus_id": "BUS-500D",
+      "bus_number": "500D",
+      "source": "Banashankari TTMC",
+      "destination": "Silk Board Junction",
+      "status": "On Time",
+      "bus_type": "Express",
+      "frequency": "Every 10 mins",
+      "popular": false
+    },
+    {
+      "bus_id": "BUS-KIA7A",
+      "bus_number": "KIA-7A",
+      "source": "Majestic Bus Station",
+      "destination": "Hebbal Flyover",
+      "status": "Running",
+      "bus_type": "AC Feeder",
+      "frequency": "Every 20 mins",
+      "popular": false
+    }
+  ],
+  "routes": [
+    {
+      "route_id": "RT-101A",
+      "bus_number": "101A",
+      "stop_name": "Majestic Bus Station",
+      "stop_order": 1,
+      "latitude": 12.9776,
+      "longitude": 77.5713
+    },
+    {
+      "route_id": "RT-101A",
+      "bus_number": "101A",
+      "stop_name": "MG Road Metro",
+      "stop_order": 2,
+      "latitude": 12.9756,
+      "longitude": 77.6066
+    },
+    {
+      "route_id": "RT-101A",
+      "bus_number": "101A",
+      "stop_name": "Indiranagar 100ft Road",
+      "stop_order": 3,
+      "latitude": 12.9784,
+      "longitude": 77.6408
+    },
+    {
+      "route_id": "RT-101A",
+      "bus_number": "101A",
+      "stop_name": "Marathahalli Bridge",
+      "stop_order": 4,
+      "latitude": 12.9569,
+      "longitude": 77.7011
+    },
+    {
+      "route_id": "RT-101A",
+      "bus_number": "101A",
+      "stop_name": "Kundalahalli Gate",
+      "stop_order": 5,
+      "latitude": 12.957,
+      "longitude": 77.716
+    },
+    {
+      "route_id": "RT-101A",
+      "bus_number": "101A",
+      "stop_name": "Whitefield ITPL",
+      "stop_order": 6,
+      "latitude": 12.9854,
+      "longitude": 77.7361
+    },
+    {
+      "route_id": "RT-202B",
+      "bus_number": "202B",
+      "stop_name": "Hebbal Flyover",
+      "stop_order": 1,
+      "latitude": 13.0358,
+      "longitude": 77.597
+    },
+    {
+      "route_id": "RT-202B",
+      "bus_number": "202B",
+      "stop_name": "Mekhri Circle",
+      "stop_order": 2,
+      "latitude": 13.0135,
+      "longitude": 77.5852
+    },
+    {
+      "route_id": "RT-202B",
+      "bus_number": "202B",
+      "stop_name": "Corporation Circle",
+      "stop_order": 3,
+      "latitude": 12.9675,
+      "longitude": 77.5867
+    },
+    {
+      "route_id": "RT-202B",
+      "bus_number": "202B",
+      "stop_name": "Koramangala Sony Signal",
+      "stop_order": 4,
+      "latitude": 12.9369,
+      "longitude": 77.6245
+    },
+    {
+      "route_id": "RT-202B",
+      "bus_number": "202B",
+      "stop_name": "Silk Board Junction",
+      "stop_order": 5,
+      "latitude": 12.9177,
+      "longitude": 77.6238
+    },
+    {
+      "route_id": "RT-202B",
+      "bus_number": "202B",
+      "stop_name": "Electronic City Phase 1",
+      "stop_order": 6,
+      "latitude": 12.8452,
+      "longitude": 77.6602
+    },
+    {
+      "route_id": "RT-305C",
+      "bus_number": "305C",
+      "stop_name": "Yeshwanthpur TTMC",
+      "stop_order": 1,
+      "latitude": 13.0285,
+      "longitude": 77.5409
+    },
+    {
+      "route_id": "RT-305C",
+      "bus_number": "305C",
+      "stop_name": "Malleswaram 8th Cross",
+      "stop_order": 2,
+      "latitude": 13.0031,
+      "longitude": 77.5698
+    },
+    {
+      "route_id": "RT-305C",
+      "bus_number": "305C",
+      "stop_name": "Majestic Bus Station",
+      "stop_order": 3,
+      "latitude": 12.9776,
+      "longitude": 77.5713
+    },
+    {
+      "route_id": "RT-305C",
+      "bus_number": "305C",
+      "stop_name": "Shantinagar Bus Station",
+      "stop_order": 4,
+      "latitude": 12.9547,
+      "longitude": 77.5931
+    },
+    {
+      "route_id": "RT-305C",
+      "bus_number": "305C",
+      "stop_name": "Forum Mall Koramangala",
+      "stop_order": 5,
+      "latitude": 12.9345,
+      "longitude": 77.6113
+    },
+    {
+      "route_id": "RT-305C",
+      "bus_number": "305C",
+      "stop_name": "Koramangala Sony Signal",
+      "stop_order": 6,
+      "latitude": 12.9369,
+      "longitude": 77.6245
+    },
+    {
+      "route_id": "RT-401K",
+      "bus_number": "401K",
+      "stop_name": "Jayanagar 4th Block",
+      "stop_order": 1,
+      "latitude": 12.9299,
+      "longitude": 77.5824
+    },
+    {
+      "route_id": "RT-401K",
+      "bus_number": "401K",
+      "stop_name": "Lalbagh East Gate",
+      "stop_order": 2,
+      "latitude": 12.9507,
+      "longitude": 77.5917
+    },
+    {
+      "route_id": "RT-401K",
+      "bus_number": "401K",
+      "stop_name": "MG Road Metro",
+      "stop_order": 3,
+      "latitude": 12.9756,
+      "longitude": 77.6066
+    },
+    {
+      "route_id": "RT-401K",
+      "bus_number": "401K",
+      "stop_name": "Ulsoor Lake",
+      "stop_order": 4,
+      "latitude": 12.9821,
+      "longitude": 77.6194
+    },
+    {
+      "route_id": "RT-401K",
+      "bus_number": "401K",
+      "stop_name": "Indiranagar 100ft Road",
+      "stop_order": 5,
+      "latitude": 12.9784,
+      "longitude": 77.6408
+    },
+    {
+      "route_id": "RT-401K",
+      "bus_number": "401K",
+      "stop_name": "KR Puram Railway Station",
+      "stop_order": 6,
+      "latitude": 13.0005,
+      "longitude": 77.6766
+    },
+    {
+      "route_id": "RT-500D",
+      "bus_number": "500D",
+      "stop_name": "Banashankari TTMC",
+      "stop_order": 1,
+      "latitude": 12.9255,
+      "longitude": 77.5468
+    },
+    {
+      "route_id": "RT-500D",
+      "bus_number": "500D",
+      "stop_name": "Jayanagar 4th Block",
+      "stop_order": 2,
+      "latitude": 12.9299,
+      "longitude": 77.5824
+    },
+    {
+      "route_id": "RT-500D",
+      "bus_number": "500D",
+      "stop_name": "Jayadeva Hospital",
+      "stop_order": 3,
+      "latitude": 12.9173,
+      "longitude": 77.5993
+    },
+    {
+      "route_id": "RT-500D",
+      "bus_number": "500D",
+      "stop_name": "BTM Layout 2nd Stage",
+      "stop_order": 4,
+      "latitude": 12.9166,
+      "longitude": 77.6101
+    },
+    {
+      "route_id": "RT-500D",
+      "bus_number": "500D",
+      "stop_name": "Silk Board Junction",
+      "stop_order": 5,
+      "latitude": 12.9177,
+      "longitude": 77.6238
+    },
+    {
+      "route_id": "RT-KIA7A",
+      "bus_number": "KIA-7A",
+      "stop_name": "Majestic Bus Station",
+      "stop_order": 1,
+      "latitude": 12.9776,
+      "longitude": 77.5713
+    },
+    {
+      "route_id": "RT-KIA7A",
+      "bus_number": "KIA-7A",
+      "stop_name": "Vidhana Soudha",
+      "stop_order": 2,
+      "latitude": 12.9797,
+      "longitude": 77.5907
+    },
+    {
+      "route_id": "RT-KIA7A",
+      "bus_number": "KIA-7A",
+      "stop_name": "Shivajinagar Bus Stand",
+      "stop_order": 3,
+      "latitude": 12.9857,
+      "longitude": 77.6057
+    },
+    {
+      "route_id": "RT-KIA7A",
+      "bus_number": "KIA-7A",
+      "stop_name": "Mekhri Circle",
+      "stop_order": 4,
+      "latitude": 13.0135,
+      "longitude": 77.5852
+    },
+    {
+      "route_id": "RT-KIA7A",
+      "bus_number": "KIA-7A",
+      "stop_name": "Hebbal Flyover",
+      "stop_order": 5,
+      "latitude": 13.0358,
+      "longitude": 77.597
+    }
+  ],
+  "tracking": [
+    {
+      "bus_id": "BUS-101A",
+      "bus_number": "101A",
+      "latitude": 12.977112,
+      "longitude": 77.625068,
+      "timestamp": "2026-12-22T13:42:35.097198+00:00",
+      "next_stop": "Indiranagar 100ft Road",
+      "current_stop_order": 2,
+      "segment_progress": 0.54,
+      "speed_kmph": 27.0,
+      "status": "On Time",
+      "data_source": "DEMO DATA"
+    },
+    {
+      "bus_id": "BUS-202B",
+      "bus_number": "202B",
+      "latitude": 12.96842,
+      "longitude": 77.58667,
+      "timestamp": "2026-12-22T13:03:23.114856+00:00",
+      "next_stop": "Corporation Circle",
+      "current_stop_order": 2,
+      "segment_progress": 0.98,
+      "speed_kmph": 32.0,
+      "status": "Running",
+      "data_source": "DEMO DATA"
+    },
+    {
+      "bus_id": "BUS-305C",
+      "bus_number": "305C",
+      "latitude": 12.9903,
+      "longitude": 77.5706,
+      "timestamp": "2026-12-22T08:45:00+00:00",
+      "next_stop": "Majestic Bus Station",
+      "current_stop_order": 2,
+      "segment_progress": 0.5,
+      "speed_kmph": 24,
+      "status": "On Time",
+      "data_source": "DEMO DATA"
+    },
+    {
+      "bus_id": "BUS-401K",
+      "bus_number": "401K",
+      "latitude": 12.9631,
+      "longitude": 77.5991,
+      "timestamp": "2026-12-22T08:45:00+00:00",
+      "next_stop": "MG Road Metro",
+      "current_stop_order": 2,
+      "segment_progress": 0.5,
+      "speed_kmph": 19,
+      "status": "Delayed",
+      "data_source": "DEMO DATA"
+    },
+    {
+      "bus_id": "BUS-500D",
+      "bus_number": "500D",
+      "latitude": 12.9277,
+      "longitude": 77.5646,
+      "timestamp": "2026-12-22T08:45:00+00:00",
+      "next_stop": "Jayanagar 4th Block",
+      "current_stop_order": 1,
+      "segment_progress": 0.5,
+      "speed_kmph": 27,
+      "status": "On Time",
+      "data_source": "DEMO DATA"
+    },
+    {
+      "bus_id": "BUS-KIA7A",
+      "bus_number": "KIA-7A",
+      "latitude": 12.9827,
+      "longitude": 77.5982,
+      "timestamp": "2026-12-22T08:45:00+00:00",
+      "next_stop": "Shivajinagar Bus Stand",
+      "current_stop_order": 2,
+      "segment_progress": 0.5,
+      "speed_kmph": 30,
+      "status": "Running",
+      "data_source": "DEMO DATA"
+    }
+  ],
+  "alert_subscriptions": [
+    {
+      "subscription_id": "SUB-DEMO-001",
+      "email": "commuter.demo@example.com",
+      "bus_number": "101A",
+      "destination_stop": "Indiranagar 100ft Road",
+      "created_at": "2026-12-22T08:30:00+00:00",
+      "status": "Demo Active",
+      "sns_subscription_arn": null,
+      "last_notified_at": "2026-12-22T13:34:25.063381+00:00"
+    }
+  ],
+  "notification_logs": [
+    {
+      "log_id": "LOG-DEMO-001",
+      "subscription_id": "SUB-DEMO-001",
+      "bus_number": "101A",
+      "destination_stop": "Indiranagar 100ft Road",
+      "email": "commuter.demo@example.com",
+      "message": "[DEMO SNS] Sample notification initialized for Bus 101A to Indiranagar 100ft Road.",
+      "channel": "SIMULATED_SNS",
+      "timestamp": "2026-12-22T08:30:00+00:00"
+    },
+    {
+      "log_id": "LOG-AA459076",
+      "subscription_id": "SUB-DEMO-001",
+      "bus_number": "101A",
+      "destination_stop": "Indiranagar 100ft Road",
+      "email": "commuter.demo@example.com",
+      "message": "[DEMO SNS] Bus 101A is 1.12 km from Indiranagar 100ft Road (ETA ~2 min).",
+      "channel": "SIMULATED_SNS",
+      "timestamp": "2026-12-22T09:22:19.204154+00:00"
+    },
+    {
+      "log_id": "LOG-0EE86E6D",
+      "subscription_id": "SUB-DEMO-001",
+      "bus_number": "101A",
+      "destination_stop": "Indiranagar 100ft Road",
+      "email": "commuter.demo@example.com",
+      "message": "[DEMO SNS] Bus 101A is 1.19 km from Indiranagar 100ft Road (ETA ~3 min).",
+      "channel": "SIMULATED_SNS",
+      "timestamp": "2026-12-22T09:49:52.855452+00:00"
+    },
+    {
+      "log_id": "LOG-4CD52B05",
+      "subscription_id": "SUB-DEMO-001",
+      "bus_number": "101A",
+      "destination_stop": "Indiranagar 100ft Road",
+      "email": "commuter.demo@example.com",
+      "message": "[DEMO SNS] Bus 101A is 1.19 km from Indiranagar 100ft Road (ETA ~3 min).",
+      "channel": "SIMULATED_SNS",
+      "timestamp": "2026-12-22T12:24:43.444920+00:00"
+    },
+    {
+      "log_id": "LOG-4BC98D64",
+      "subscription_id": "SUB-DEMO-001",
+      "bus_number": "101A",
+      "destination_stop": "Indiranagar 100ft Road",
+      "email": "commuter.demo@example.com",
+      "message": "[DEMO SNS] Bus 101A is 1.19 km from Indiranagar 100ft Road (ETA ~3 min).",
+      "channel": "SIMULATED_SNS",
+      "timestamp": "2026-12-22T13:02:05.204037+00:00"
+    },
+    {
+      "log_id": "LOG-40613111",
+      "subscription_id": "SUB-7EC5EF84",
+      "bus_number": "101A",
+      "destination_stop": "MG Road Metro",
+      "email": "qa.check@example.com",
+      "message": "[DEMO SNS] Alert subscription registered for Bus 101A \u2192 MG Road Metro (qa.check@example.com).",
+      "channel": "SIMULATED_SNS",
+      "timestamp": "2026-12-22T13:04:12.105721+00:00"
+    },
+    {
+      "log_id": "LOG-E49127DB",
+      "subscription_id": "SUB-DEMO-001",
+      "bus_number": "101A",
+      "destination_stop": "Indiranagar 100ft Road",
+      "email": "commuter.demo@example.com",
+      "message": "[DEMO SNS] Bus 101A is 1.19 km from Indiranagar 100ft Road (ETA ~3 min).",
+      "channel": "SIMULATED_SNS",
+      "timestamp": "2026-12-22T13:18:15.056411+00:00"
+    },
+    {
+      "log_id": "LOG-918DA504",
+      "subscription_id": "SUB-DEMO-001",
+      "bus_number": "101A",
+      "destination_stop": "Indiranagar 100ft Road",
+      "email": "commuter.demo@example.com",
+      "message": "[DEMO SNS] Bus 101A is 1.19 km from Indiranagar 100ft Road (ETA ~3 min).",
+      "channel": "SIMULATED_SNS",
+      "timestamp": "2026-12-22T13:34:25.063381+00:00"
+    }
+  ]
+}

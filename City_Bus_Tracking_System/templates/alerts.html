@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bus Arrival Alerts — CityTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="mode-banner">
+    <div class="container">
+      {% if app_mode == 'aws' %}
+      <span class="mode-pill aws"><span class="pulse-dot"></span> AWS SNS Active</span>
+      <span>Email subscriptions are processed through Amazon SNS. Confirm your email to receive alerts.</span>
+      {% else %}
+      <span class="mode-pill"><span class="pulse-dot"></span> DEMO DATA</span>
+      <span>Simulated Amazon SNS Mode — subscriptions are stored locally and alerts are logged below without sending real emails.</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="{{ url_for('home_page') }}">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="CityTrack Logo" class="brand-logo" />
+        <span class="brand-text">
+          <span>CityTrack</span>
+          <span class="brand-sub">City Bus Tracking &amp; Alerts</span>
+        </span>
+      </a>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="{{ url_for('home_page') }}"><i class="fa-solid fa-house"></i> Home</a></li>
+        <li><a href="{{ url_for('buses_page') }}"><i class="fa-solid fa-bus"></i> Buses</a></li>
+        <li><a href="{{ url_for('routes_page') }}"><i class="fa-solid fa-route"></i> Routes</a></li>
+        <li><a href="{{ url_for('tracking_page') }}"><i class="fa-solid fa-location-crosshairs"></i> Track Bus</a></li>
+        <li><a href="{{ url_for('alerts_page') }}" class="active"><i class="fa-solid fa-bell"></i> Alerts</a></li>
+        <li><a href="{{ url_for('about_page') }}"><i class="fa-solid fa-circle-info"></i> About</a></li>
+        <li><a href="{{ url_for('tracking_page') }}" class="nav-cta"><i class="fa-solid fa-map-location-dot"></i> Live Map</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="page-header">
+    <div class="container">
+      <h1><i class="fa-solid fa-bell"></i> Bus Arrival Email Alerts</h1>
+      <p>No account or login required. Choose your bus, pick your stop, enter your email, and receive approaching-bus notifications via Amazon SNS.</p>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container alerts-layout">
+      <!-- Subscription Form -->
+      <section class="card">
+        <h2 style="margin:0 0 6px;color:#072f54;font-size:1.3rem;">Subscribe for Alerts</h2>
+        <p style="margin:0 0 18px;color:#64748b;font-size:0.9rem;">
+          Alerts trigger when your selected bus comes within <strong>{{ alert_distance_km }} km</strong> of your stop (with duplicate-alert throttling).
+        </p>
+
+        <div id="alert-feedback" class="hidden"></div>
+
+        <form id="alert-subscribe-form" novalidate>
+          <div class="form-group">
+            <label for="alert-bus">Select Bus Number</label>
+            <select id="alert-bus" name="bus_number" class="form-control" required>
+              <option value="">Choose a bus...</option>
+              {% for bus in buses %}
+              <option value="{{ bus.bus_number }}" {% if selected_bus_number and selected_bus_number|lower == bus.bus_number|lower %}selected{% endif %}>
+                {{ bus.bus_number }} — {{ bus.source }} → {{ bus.destination }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="alert-stop">Destination / Boarding Stop</label>
+            <select id="alert-stop" name="destination_stop" class="form-control" disabled required>
+              <option value="">Select a bus first</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="alert-email">Email Address</label>
+            <div class="input-icon-wrap">
+              <i class="fa-solid fa-envelope"></i>
+              <input type="email" id="alert-email" name="email" class="form-control" placeholder="passenger@example.com" required />
+            </div>
+          </div>
+
+          <button type="submit" id="alert-submit-btn" class="btn btn-primary btn-block">
+            <i class="fa-solid fa-bell"></i> Subscribe to Bus Alerts
+          </button>
+        </form>
+
+        <div class="alert-box alert-info" style="margin-top:18px;margin-bottom:0;font-size:0.84rem;">
+          <i class="fa-brands fa-aws"></i>
+          <span>
+            {% if app_mode == 'aws' %}
+            Amazon SNS will send a confirmation email. Click the link inside to activate notifications.
+            {% else %}
+            In <strong>Local Demo Mode</strong>, subscriptions persist inside <code>instance/demo_data.json</code> and simulated SNS events appear in the Notification Log panel.
+            {% endif %}
+          </span>
+        </div>
+      </section>
+
+      <!-- Active Subscriptions + Demo Logs -->
+      <div style="display:grid;gap:20px;">
+        <section class="card">
+          <div class="section-head" style="margin-bottom:14px;">
+            <div>
+              <h3 style="margin:0;font-size:1.15rem;">Active Alert Subscriptions</h3>
+              <p style="font-size:0.84rem;">Manage or remove saved bus arrival alerts.</p>
+            </div>
+            {% if app_mode == 'demo' %}
+            <span class="demo-chip">Demo Storage</span>
+            {% endif %}
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Bus</th>
+                  <th>Stop</th>
+                  <th>Email</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="subscriptions-body">
+                {% if subscriptions %}
+                  {% for sub in subscriptions %}
+                  <tr>
+                    <td><strong>{{ sub.bus_number }}</strong></td>
+                    <td>{{ sub.destination_stop }}</td>
+                    <td>{{ sub.email }}</td>
+                    <td>
+                      <span class="status-badge {% if 'pending' in sub.status|lower %}status-pending{% else %}status-active{% endif %}">
+                        {{ sub.status }}
+                      </span>
+                    </td>
+                    <td>
+                      <button type="button" class="btn btn-danger-outline btn-sm unsubscribe-btn" data-id="{{ sub.subscription_id }}">
+                        <i class="fa-solid fa-trash"></i> Remove
+                      </button>
+                    </td>
+                  </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr>
+                    <td colspan="5" style="text-align:center;color:#64748b;padding:22px;">
+                      No arrival alert subscriptions yet. Use the form to subscribe.
+                    </td>
+                  </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        {% if app_mode == 'demo' %}
+        <section class="card">
+          <div class="section-head" style="margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0;font-size:1.1rem;">Simulated SNS Notification Log</h3>
+              <p style="font-size:0.82rem;">Recorded locally whenever demo subscriptions are created or triggered by simulated GPS.</p>
+            </div>
+            <span class="demo-chip"><i class="fa-solid fa-flask"></i> Simulated SNS</span>
+          </div>
+          <div id="notification-logs-container">
+            {% if notification_logs %}
+              {% for log in notification_logs %}
+              <div class="log-item">
+                <div>{{ log.message }}</div>
+                <div class="log-meta">
+                  <span><i class="fa-solid fa-envelope"></i> {{ log.email }}</span>
+                  <span><i class="fa-regular fa-clock"></i> {{ log.timestamp }}</span>
+                </div>
+              </div>
+              {% endfor %}
+            {% else %}
+              <p style="color:#64748b;font-size:0.9rem;margin:0;">
+                No simulated notifications logged yet. Subscribe to a bus and open Live Tracking to watch alerts trigger automatically.
+              </p>
+            {% endif %}
+          </div>
+        </section>
+        {% endif %}
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bottom" style="border-top:none;padding-top:0;">
+        <span>&copy; 2026 CityTrack &mdash; Cloud-Based City Bus Tracking and Alerts System</span>
+        <span><a href="{{ url_for('home_page') }}">Home</a> &bull; <a href="{{ url_for('buses_page') }}">Buses</a> &bull; <a href="{{ url_for('tracking_page') }}">Tracking</a> &bull; <a href="{{ url_for('about_page') }}">About</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

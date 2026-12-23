@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bus Tracking &amp; ETA — CityTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="mode-banner">
+    <div class="container">
+      {% if app_mode == 'aws' %}
+      <span class="mode-pill aws"><span class="pulse-dot"></span> AWS Cloud Mode</span>
+      <span>Displaying GPS records submitted via POST /api/tracking/update into Amazon DynamoDB.</span>
+      {% else %}
+      <span class="mode-pill"><span class="pulse-dot"></span> DEMO DATA</span>
+      <span>Simulated GPS tracking — these coordinates are NOT actual live bus locations. Ready for real GPS feeds via REST API.</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="{{ url_for('home_page') }}">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="CityTrack Logo" class="brand-logo" />
+        <span class="brand-text">
+          <span>CityTrack</span>
+          <span class="brand-sub">City Bus Tracking &amp; Alerts</span>
+        </span>
+      </a>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="{{ url_for('home_page') }}"><i class="fa-solid fa-house"></i> Home</a></li>
+        <li><a href="{{ url_for('buses_page') }}"><i class="fa-solid fa-bus"></i> Buses</a></li>
+        <li><a href="{{ url_for('routes_page') }}"><i class="fa-solid fa-route"></i> Routes</a></li>
+        <li><a href="{{ url_for('tracking_page') }}" class="active"><i class="fa-solid fa-location-crosshairs"></i> Track Bus</a></li>
+        <li><a href="{{ url_for('alerts_page') }}"><i class="fa-solid fa-bell"></i> Alerts</a></li>
+        <li><a href="{{ url_for('about_page') }}"><i class="fa-solid fa-circle-info"></i> About</a></li>
+        <li><a href="{{ url_for('tracking_page') }}" class="nav-cta"><i class="fa-solid fa-map-location-dot"></i> Live Map</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="page-header">
+    <div class="container">
+      <h1><i class="fa-solid fa-location-crosshairs"></i> Bus Location Tracking &amp; ETA</h1>
+      <p>
+        Monitor bus movement on the interactive OpenStreetMap map, inspect upcoming stops, and check estimated arrival times.
+        {% if app_mode == 'demo' %}<strong>(Simulated DEMO DATA)</strong>{% endif %}
+      </p>
+    </div>
+  </header>
+
+  <main class="section-sm">
+    <div class="container">
+      <div id="tracking-error" class="alert-box alert-error hidden"></div>
+
+      <!-- Controls Toolbar -->
+      <div class="card tracking-toolbar">
+        <div class="tracking-controls">
+          <div class="form-group" style="margin:0;min-width:210px;">
+            <label for="track-bus-select">Select Bus</label>
+            <select id="track-bus-select" class="form-control">
+              {% for bus in buses %}
+              <option value="{{ bus.bus_number }}" {% if bus.bus_number == selected_bus_number %}selected{% endif %}>
+                {{ bus.bus_number }} — {{ bus.source }} → {{ bus.destination }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;min-width:210px;">
+            <label for="track-stop-select">Check ETA for Stop</label>
+            <select id="track-stop-select" class="form-control">
+              <option value="">Next Stop (Auto)</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          {% if app_mode == 'demo' %}
+          <button type="button" id="simulate-step-btn" class="btn btn-primary btn-sm">
+            <i class="fa-solid fa-forward-step"></i> Step Demo GPS
+          </button>
+          {% endif %}
+          <button type="button" id="auto-refresh-btn" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-pause"></i> Pause Auto-Update
+          </button>
+          <a id="track-alert-link" href="{{ url_for('alerts_page', bus=selected_bus_number) }}" class="btn btn-outline btn-sm">
+            <i class="fa-solid fa-bell"></i> Get Alert
+          </a>
+        </div>
+      </div>
+
+      <!-- Map + Details Layout -->
+      <div class="tracking-layout">
+        <div class="map-wrap">
+          <div class="map-overlay-badge">
+            <span class="pulse-dot"></span>
+            <span id="detail-data-source">{% if app_mode == 'demo' %}DEMO DATA{% else %}LIVE GPS{% endif %}</span>
+          </div>
+          <div id="bus-map" data-mode="{{ app_mode }}"></div>
+          <div class="alert-box alert-warning" style="margin-top:12px;margin-bottom:0;">
+            <i class="fa-solid fa-circle-info"></i>
+            <span id="eta-disclaimer">
+              Demo arrival times are estimates based on simulated GPS coordinates and an average speed of {{ avg_speed|int }} km/h.
+            </span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="kpi-grid">
+            <div class="kpi-box">
+              <div class="kpi-label">Selected Bus</div>
+              <div class="kpi-val" id="kpi-bus-number">{{ selected_bus_number }}</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label" id="kpi-eta-label">ETA to Next Stop</div>
+              <div class="kpi-val" id="kpi-eta">--</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Next Bus Stop</div>
+              <div class="kpi-val" id="kpi-next-stop" style="font-size:0.95rem;">Loading...</div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi-label">Current Speed</div>
+              <div class="kpi-val" id="kpi-speed">--</div>
+            </div>
+          </div>
+
+          <div class="info-list">
+            <div class="info-row">
+              <span class="key">Tracking Status</span>
+              <span class="val" id="detail-status"><span class="status-badge status-demo">Loading</span></span>
+            </div>
+            <div class="info-row">
+              <span class="key">Starting Point</span>
+              <span class="val" id="detail-source">--</span>
+            </div>
+            <div class="info-row">
+              <span class="key">Destination</span>
+              <span class="val" id="detail-destination">--</span>
+            </div>
+            <div class="info-row">
+              <span class="key">Distance to Selected Stop</span>
+              <span class="val" id="detail-distance">--</span>
+            </div>
+            <div class="info-row">
+              <span class="key">GPS Coordinates</span>
+              <span class="val" id="detail-coords" style="font-family:monospace;font-size:0.86rem;">--</span>
+            </div>
+            <div class="info-row">
+              <span class="key">Last Updated</span>
+              <span class="val" id="detail-updated">--</span>
+            </div>
+          </div>
+
+          <div class="alert-box alert-info" style="margin-top:16px;margin-bottom:0;font-size:0.82rem;">
+            <i class="fa-solid fa-code"></i>
+            <span>
+              Real GPS trackers can push live coordinates directly to <code>POST /api/tracking/update</code> with <code>bus_number</code>, <code>latitude</code>, and <code>longitude</code>.
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stop-by-stop ETA Table -->
+      <section class="card" style="margin-top:22px;">
+        <div class="section-head" style="margin-bottom:14px;">
+          <div>
+            <h2 style="font-size:1.25rem;">Route Stops &amp; Estimated Arrival Times</h2>
+            <p>Calculated dynamically from current GPS coordinates and average bus speed ({{ avg_speed|int }} km/h default).</p>
+          </div>
+          {% if app_mode == 'demo' %}
+          <span class="demo-chip"><i class="fa-solid fa-flask"></i> Estimates Only</span>
+          {% endif %}
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Bus Stop</th>
+                <th>Est. Distance</th>
+                <th>Est. Arrival (ETA)</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="eta-table-body">
+              <tr>
+                <td colspan="5" style="text-align:center;color:#64748b;padding:20px;">Loading stop ETAs...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bottom" style="border-top:none;padding-top:0;">
+        <span>&copy; 2026 CityTrack &mdash; Cloud-Based City Bus Tracking and Alerts System</span>
+        <span>Map data &copy; OpenStreetMap contributors &bull; Powered by Leaflet</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/tracking.js') }}"></script>
+</body>
+</html>

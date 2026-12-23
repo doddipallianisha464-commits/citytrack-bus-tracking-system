@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bus Routes &amp; Stops — CityTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="mode-banner">
+    <div class="container">
+      {% if app_mode == 'aws' %}
+      <span class="mode-pill aws"><span class="pulse-dot"></span> AWS Cloud Mode</span>
+      <span>Route stops fetched from Amazon DynamoDB BusRoutes table.</span>
+      {% else %}
+      <span class="mode-pill"><span class="pulse-dot"></span> DEMO DATA</span>
+      <span>Local Demo Mode — sample bus routes and stop coordinates for demonstration.</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="{{ url_for('home_page') }}">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="CityTrack Logo" class="brand-logo" />
+        <span class="brand-text">
+          <span>CityTrack</span>
+          <span class="brand-sub">City Bus Tracking &amp; Alerts</span>
+        </span>
+      </a>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="{{ url_for('home_page') }}"><i class="fa-solid fa-house"></i> Home</a></li>
+        <li><a href="{{ url_for('buses_page') }}"><i class="fa-solid fa-bus"></i> Buses</a></li>
+        <li><a href="{{ url_for('routes_page') }}" class="active"><i class="fa-solid fa-route"></i> Routes</a></li>
+        <li><a href="{{ url_for('tracking_page') }}"><i class="fa-solid fa-location-crosshairs"></i> Track Bus</a></li>
+        <li><a href="{{ url_for('alerts_page') }}"><i class="fa-solid fa-bell"></i> Alerts</a></li>
+        <li><a href="{{ url_for('about_page') }}"><i class="fa-solid fa-circle-info"></i> About</a></li>
+        <li><a href="{{ url_for('tracking_page') }}" class="nav-cta"><i class="fa-solid fa-map-location-dot"></i> Live Map</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="page-header">
+    <div class="container">
+      <h1><i class="fa-solid fa-route"></i> Bus Routes &amp; Stops</h1>
+      <p>Select any city bus to view its starting point, intermediate stops, destination, and total stop count.</p>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container routes-layout">
+      <!-- Sidebar Bus Selector -->
+      <aside class="card">
+        <h3 style="margin-bottom:14px;">Select a Bus Route</h3>
+        <div class="route-selector-list">
+          {% for bus in buses %}
+          <a href="{{ url_for('routes_page', bus=bus.bus_number) }}"
+             class="route-select-item {% if selected_bus and selected_bus.bus_number == bus.bus_number %}active{% endif %}">
+            <div class="route-select-top">
+              <span class="route-select-num"><i class="fa-solid fa-bus"></i> {{ bus.bus_number }}</span>
+              <span style="font-size:0.75rem;color:#64748b;">{{ bus.total_stops }} stops</span>
+            </div>
+            <div class="route-select-path">{{ bus.source }} &rarr; {{ bus.destination }}</div>
+          </a>
+          {% endfor %}
+        </div>
+      </aside>
+
+      <!-- Route Details Panel -->
+      <section class="card">
+        {% if selected_bus %}
+        <div class="bus-card-top" style="flex-wrap:wrap;">
+          <div>
+            <span class="bus-badge" style="font-size:1.1rem;"><i class="fa-solid fa-bus"></i> Bus {{ selected_bus.bus_number }}</span>
+            <p style="margin:8px 0 0;color:#64748b;font-size:0.9rem;">
+              {{ selected_bus.bus_type }} Service &bull; {{ selected_bus.frequency }}
+            </p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <span class="status-badge {% if 'delay' in selected_bus.status|lower %}status-delayed{% else %}status-ontime{% endif %}">
+              {{ selected_bus.status }}
+            </span>
+            <a href="{{ url_for('tracking_page', bus=selected_bus.bus_number) }}" class="btn btn-primary btn-sm">
+              <i class="fa-solid fa-location-crosshairs"></i> Track on Map
+            </a>
+            <a href="{{ url_for('alerts_page', bus=selected_bus.bus_number) }}" class="btn btn-outline btn-sm">
+              <i class="fa-solid fa-bell"></i> Set Alert
+            </a>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr);margin-top:20px;">
+          <div class="kpi-box">
+            <div class="kpi-label">Starting Location</div>
+            <div class="kpi-val" style="font-size:0.98rem;">{{ selected_bus.source }}</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Destination</div>
+            <div class="kpi-val" style="font-size:0.98rem;">{{ selected_bus.destination }}</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Total Stops</div>
+            <div class="kpi-val">{{ selected_stops|length }} Stops</div>
+          </div>
+        </div>
+
+        <h3 style="margin-top:24px;">Ordered Route Stops</h3>
+        <ul class="stop-timeline">
+          {% for stop in selected_stops %}
+          <li class="stop-item {% if loop.first %}start{% elif loop.last %}end{% endif %}">
+            <div class="stop-dot">{{ stop.stop_order }}</div>
+            <div class="stop-info">
+              <h4>
+                {{ stop.stop_name }}
+                {% if loop.first %}
+                <span class="status-badge status-demo" style="margin-left:6px;">Start</span>
+                {% elif loop.last %}
+                <span class="status-badge status-active" style="margin-left:6px;">Destination</span>
+                {% else %}
+                <span style="font-size:0.74rem;color:#64748b;font-weight:500;margin-left:6px;">Intermediate Stop</span>
+                {% endif %}
+              </h4>
+              <p>Coordinates: {{ "%.4f"|format(stop.latitude) }}, {{ "%.4f"|format(stop.longitude) }} &bull; Route ID: {{ stop.route_id }}</p>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <div class="empty-state">
+          <i class="fa-solid fa-route"></i>
+          <h3>No route selected</h3>
+          <p>Choose a bus from the list to inspect its stops.</p>
+        </div>
+        {% endif %}
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bottom" style="border-top:none;padding-top:0;">
+        <span>&copy; 2026 CityTrack &mdash; Cloud-Based City Bus Tracking and Alerts System</span>
+        <span><a href="{{ url_for('home_page') }}">Home</a> &bull; <a href="{{ url_for('buses_page') }}">Buses</a> &bull; <a href="{{ url_for('tracking_page') }}">Tracking</a> &bull; <a href="{{ url_for('alerts_page') }}">Alerts</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

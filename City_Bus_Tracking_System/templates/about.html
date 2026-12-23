@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About Project — CityTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="mode-banner">
+    <div class="container">
+      {% if app_mode == 'aws' %}
+      <span class="mode-pill aws"><span class="pulse-dot"></span> AWS Cloud Mode</span>
+      <span>Active AWS Region: {{ aws_region }}</span>
+      {% else %}
+      <span class="mode-pill"><span class="pulse-dot"></span> DEMO DATA</span>
+      <span>Local Demo Mode active — AWS cloud deployment ready via environment variables and IAM roles.</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <nav class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="{{ url_for('home_page') }}">
+        <img src="{{ url_for('static', filename='images/logo.png') }}" alt="CityTrack Logo" class="brand-logo" />
+        <span class="brand-text">
+          <span>CityTrack</span>
+          <span class="brand-sub">City Bus Tracking &amp; Alerts</span>
+        </span>
+      </a>
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+      <ul class="nav-links" id="nav-links">
+        <li><a href="{{ url_for('home_page') }}"><i class="fa-solid fa-house"></i> Home</a></li>
+        <li><a href="{{ url_for('buses_page') }}"><i class="fa-solid fa-bus"></i> Buses</a></li>
+        <li><a href="{{ url_for('routes_page') }}"><i class="fa-solid fa-route"></i> Routes</a></li>
+        <li><a href="{{ url_for('tracking_page') }}"><i class="fa-solid fa-location-crosshairs"></i> Track Bus</a></li>
+        <li><a href="{{ url_for('alerts_page') }}"><i class="fa-solid fa-bell"></i> Alerts</a></li>
+        <li><a href="{{ url_for('about_page') }}" class="active"><i class="fa-solid fa-circle-info"></i> About</a></li>
+        <li><a href="{{ url_for('tracking_page') }}" class="nav-cta"><i class="fa-solid fa-map-location-dot"></i> Live Map</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <header class="page-header">
+    <div class="container">
+      <h1><i class="fa-solid fa-circle-info"></i> About This Project</h1>
+      <p>Cloud-Based City Bus Tracking and Alerts System — Full-Stack Public Transportation Web Platform powered by Python Flask and AWS Cloud Services.</p>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container" style="display:grid;gap:24px;">
+      <!-- Overview & Objectives -->
+      <div class="card-grid-2">
+        <section class="card">
+          <div class="feature-icon"><i class="fa-solid fa-compass"></i></div>
+          <h3>Project Overview</h3>
+          <p>
+            Commuters in busy cities frequently struggle to know where their bus is or when it will reach their stop. This web application provides a free, account-free portal where passengers can search city buses, browse complete stop sequences, view simulated/live GPS positions on an interactive map, calculate estimated arrival times (ETA), and subscribe to email arrival notifications.
+          </p>
+        </section>
+        <section class="card">
+          <div class="feature-icon"><i class="fa-solid fa-bullseye"></i></div>
+          <h3>Project Objectives</h3>
+          <ul style="margin:8px 0 0;padding-left:18px;color:#334155;font-size:0.93rem;display:grid;gap:6px;">
+            <li>Reduce passenger waiting time and uncertainty at bus stops.</li>
+            <li>Provide a clean, mobile-friendly public transit interface without login barriers.</li>
+            <li>Expose REST APIs ready to ingest live GPS coordinates from onboard devices.</li>
+            <li>Persist transit data in Amazon DynamoDB and send arrival alerts using Amazon SNS.</li>
+            <li>Support secure deployment on Amazon EC2 using least-privilege IAM instance roles.</li>
+          </ul>
+        </section>
+      </div>
+
+      <!-- Architecture Diagram -->
+      <section class="card">
+        <h3 style="margin-bottom:6px;">Cloud Application Architecture</h3>
+        <p style="font-size:0.9rem;color:#64748b;">
+          In local demo mode, JSON storage in <code>instance/demo_data.json</code> substitutes for DynamoDB and SNS logs so the platform runs without AWS credentials.
+        </p>
+        <div class="arch-flow">
+          <div class="arch-node">
+            <i class="fa-solid fa-users"></i>
+            <h4>Passengers &amp; GPS</h4>
+            <p>Web browser UI + GPS devices sending REST API updates</p>
+          </div>
+          <div class="arch-node">
+            <i class="fa-brands fa-aws"></i>
+            <h4>Amazon EC2</h4>
+            <p>Hosts Python Flask + Gunicorn web server &amp; REST APIs</p>
+          </div>
+          <div class="arch-node">
+            <i class="fa-solid fa-database"></i>
+            <h4>Amazon DynamoDB</h4>
+            <p>NoSQL storage for Buses, Routes, Tracking &amp; Alerts</p>
+          </div>
+          <div class="arch-node">
+            <i class="fa-solid fa-bell"></i>
+            <h4>Amazon SNS</h4>
+            <p>Email arrival alert subscriptions &amp; filtered publishing</p>
+          </div>
+          <div class="arch-node">
+            <i class="fa-solid fa-shield-halved"></i>
+            <h4>AWS IAM Role</h4>
+            <p>Least-privilege instance profile — zero hardcoded keys</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Main Features -->
+      <section class="card">
+        <h3 style="margin-bottom:14px;">Main Features Implemented</h3>
+        <div class="card-grid-3">
+          <div>
+            <strong><i class="fa-solid fa-magnifying-glass" style="color:#1d72c8;"></i> Bus Search</strong>
+            <p style="margin-top:4px;font-size:0.88rem;">Search by bus number, source/destination stops, or status with empty-result handling.</p>
+          </div>
+          <div>
+            <strong><i class="fa-solid fa-route" style="color:#1d72c8;"></i> Route &amp; Stops Timeline</strong>
+            <p style="margin-top:4px;font-size:0.88rem;">Ordered stop list showing origin, intermediate stops, destination, and coordinates.</p>
+          </div>
+          <div>
+            <strong><i class="fa-solid fa-map-location-dot" style="color:#1d72c8;"></i> Interactive Map</strong>
+            <p style="margin-top:4px;font-size:0.88rem;">Leaflet + OpenStreetMap view with moving bus marker, route polyline, and stop popups.</p>
+          </div>
+          <div>
+            <strong><i class="fa-solid fa-clock" style="color:#1d72c8;"></i> ETA Calculation</strong>
+            <p style="margin-top:4px;font-size:0.88rem;">Haversine GPS distance divided by configurable average bus speed.</p>
+          </div>
+          <div>
+            <strong><i class="fa-solid fa-envelope-open-text" style="color:#1d72c8;"></i> Arrival Alerts</strong>
+            <p style="margin-top:4px;font-size:0.88rem;">Email alert subscription with validation, duplicate prevention, and cooldown throttling.</p>
+          </div>
+          <div>
+            <strong><i class="fa-solid fa-plug" style="color:#1d72c8;"></i> REST API Ready</strong>
+            <p style="margin-top:4px;font-size:0.88rem;">Full CRUD endpoints plus <code>POST /api/tracking/update</code> for real GPS telemetry.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tech Stack & AWS Tables -->
+      <div class="card-grid-2">
+        <section class="card">
+          <h3 style="margin-bottom:12px;">Technologies Used</h3>
+          <div class="info-list">
+            <div class="info-row"><span class="key">Frontend</span><span class="val">HTML5, CSS3, JavaScript</span></div>
+            <div class="info-row"><span class="key">Mapping</span><span class="val">Leaflet.js &amp; OpenStreetMap</span></div>
+            <div class="info-row"><span class="key">Backend</span><span class="val">Python 3 &amp; Flask REST APIs</span></div>
+            <div class="info-row"><span class="key">AWS SDK</span><span class="val">Boto3 (Default Credential Chain)</span></div>
+            <div class="info-row"><span class="key">Production Server</span><span class="val">Gunicorn WSGI on Amazon EC2</span></div>
+            <div class="info-row"><span class="key">Local Demo Store</span><span class="val">Persistent JSON (instance/demo_data.json)</span></div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h3 style="margin-bottom:12px;">AWS DynamoDB Table Design</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Table Name</th>
+                  <th>Primary Key</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><code>{{ tables.buses }}</code></td><td>PK: <code>bus_id</code></td></tr>
+                <tr><td><code>{{ tables.routes }}</code></td><td>PK: <code>route_id</code>, SK: <code>stop_order</code></td></tr>
+                <tr><td><code>{{ tables.tracking }}</code></td><td>PK: <code>bus_id</code></td></tr>
+                <tr><td><code>{{ tables.alerts }}</code></td><td>PK: <code>subscription_id</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-bottom" style="border-top:none;padding-top:0;">
+        <span>&copy; 2026 CityTrack &mdash; Cloud-Based City Bus Tracking and Alerts System</span>
+        <span><a href="{{ url_for('home_page') }}">Home</a> &bull; <a href="{{ url_for('buses_page') }}">Buses</a> &bull; <a href="{{ url_for('tracking_page') }}">Tracking</a> &bull; <a href="{{ url_for('alerts_page') }}">Alerts</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
